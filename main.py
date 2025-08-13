@@ -2,7 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers import users as users_router
 from app.routers import agents as agents_router
-from app.database import engine, Base
+from app.routers import auth as auth_router
+from app.routers import api_keys as api_keys_router
+from app.database import engine, Base, seed_admin_user
 
 app = FastAPI(
     title="My FastAPI App",
@@ -34,6 +36,8 @@ async def create_item(item: dict):
 # Routers
 app.include_router(users_router.router)
 app.include_router(agents_router.router)
+app.include_router(auth_router.router)
+app.include_router(api_keys_router.router)
 
 # Ensure metadata is created for any unmigrated environments (optional safety)
 try:
@@ -41,6 +45,11 @@ try:
 except Exception:
     # In strict environments rely on Alembic only
     pass
+
+
+@app.on_event("startup")
+def _seed_admin():
+    seed_admin_user()
 
 if __name__ == "__main__":
     import uvicorn

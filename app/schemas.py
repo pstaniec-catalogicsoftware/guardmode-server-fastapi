@@ -96,3 +96,18 @@ class MetricsResponse(BaseModel):
     metrics: list[MetricResponse]
 
 
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+class ApiKeyCreationResponse(BaseModel):
+    id: UUID
+
+
+class ApiKeyResponse(BaseModel):
+    id: UUID
+    created_at: datetime
+    last_used_at: Optional[datetime] = None
+
+
