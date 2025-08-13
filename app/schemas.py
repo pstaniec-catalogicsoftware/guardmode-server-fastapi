@@ -1,5 +1,7 @@
 from datetime import datetime
 from typing import Optional
+from enum import Enum
+from uuid import UUID
 
 try:  # Prefer Pydantic v2 imports
     from pydantic import BaseModel, EmailStr, ConfigDict  # type: ignore
@@ -29,5 +31,68 @@ class UserRead(UserBase):
     else:
         class Config:  # type: ignore[no-redef]
             orm_mode = True
+
+
+# Agents
+class AgentRegistrationRequest(BaseModel):
+    hostname: str
+    api_key_id: UUID
+    server_hostname: str
+    registration_token: str
+
+
+class AgentRegistrationResponse(BaseModel):
+    instance_id: UUID
+
+
+class AgentTriggeredRegistrationRequest(BaseModel):
+    hostname: str
+    registration_token: str
+
+
+class TagResponse(BaseModel):
+    remote_id: UUID
+    tag: Optional[str] = None
+    created_at: datetime
+
+
+class AgentResponse(BaseModel):
+    id: UUID
+    hostname: str
+    fqdn: str
+    operating_system: Optional[str] = None
+    created_at: datetime
+    last_seen_at: datetime
+    is_healthy: bool
+    api_key_id: Optional[UUID] = None
+    tags: Optional[list[TagResponse]] = None
+
+    if PYDANTIC_V2:
+        model_config = ConfigDict(from_attributes=True)
+    else:
+        class Config:  # type: ignore[no-redef]
+            orm_mode = True
+
+
+class AgentStatus(str, Enum):
+    Healthy = "Healthy"
+    Unhealthy = "Unhealthy"
+
+
+class MetricDetailResponse(BaseModel):
+    description: str
+    value: str
+    timestamp: datetime
+
+
+class MetricResponse(BaseModel):
+    type: str
+    unit: Optional[str] = None
+    help: Optional[str] = None
+    metric_details: list[MetricDetailResponse]
+
+
+class MetricsResponse(BaseModel):
+    metrics: list[MetricResponse]
 
 

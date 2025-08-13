@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers import users as users_router
+from app.routers import agents as agents_router
 from app.database import engine, Base
 
 app = FastAPI(
@@ -32,6 +33,7 @@ async def create_item(item: dict):
 
 # Routers
 app.include_router(users_router.router)
+app.include_router(agents_router.router)
 
 # Ensure metadata is created for any unmigrated environments (optional safety)
 try:
