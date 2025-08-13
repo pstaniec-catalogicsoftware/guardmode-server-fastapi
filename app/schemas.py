@@ -116,3 +116,42 @@ class UserResponse(BaseModel):
     username: Optional[str] = None
 
 
+# Threshold schemas
+class ThresholdLevel(BaseModel):
+    high: int
+    medium: int
+    low: int
+
+
+class EntropyCheck(BaseModel):
+    enabled: bool
+
+
+class MagicNumberCheck(BaseModel):
+    enabled: bool
+
+
+class YaraCheck(BaseModel):
+    enabled: bool
+
+
+class ThresholdConfigurationResponse(BaseModel):
+    entropy_check: EntropyCheck
+    magic_number_check: MagicNumberCheck
+    yara_check: YaraCheck
+    number_of_buckets: int
+    points_limit: int
+    writes_per_second: ThresholdLevel
+    risk_weights: ThresholdLevel
+
+
+class UpdateThresholdConfigurationRequest(BaseModel):
+    entropy_check: EntropyCheck
+    magic_number_check: MagicNumberCheck
+    yara_check: YaraCheck
+    number_of_buckets: int
+    points_limit: int
+    writes_per_second: ThresholdLevel
+    risk_weights: ThresholdLevel
+
+

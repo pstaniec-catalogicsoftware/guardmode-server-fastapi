@@ -2,6 +2,7 @@ from uuid import UUID
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Header, Query, status, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
@@ -103,10 +104,75 @@ def get_agent(
     _api_version: str = Depends(require_api_version),
     db: Session = Depends(get_db),
 ):
-    agent = db.query(db_models.Agent).filter(db_models.Agent.id == id, db_models.Agent.deleted_at.is_(None)).first()
+    agent = (
+        db.query(db_models.Agent)
+        .filter(db_models.Agent.id == id, db_models.Agent.deleted_at.is_(None))
+        .first()
+    )
     if not agent:
-        raise HTTPException(status_code=404, detail="Agent not found")
-    return agent
+        return JSONResponse(
+            status_code=404, content={"code": "NotFound", "message": "Agent with given ID does not exist"}
+        )
+    return schemas.AgentResponse(
+        id=agent.id,
+        hostname=agent.hostname,
+        fqdn=agent.fqdn,
+        operating_system=agent.operating_system,
+        created_at=agent.created_at,
+        last_seen_at=agent.last_seen_at,
+        is_healthy=agent.is_healthy,
+        api_key_id=agent.api_key_id,
+        tags=[],
+    )
+
+
+@router.get("/{instanceId}/settings/threshold", response_model=schemas.ThresholdConfigurationResponse, tags=["Threshold"])
+def get_threshold_configuration(
+    instanceId: UUID,
+    _api_version: str = Depends(require_api_version),
+    db: Session = Depends(get_db),
+):
+    agent = (
+        db.query(db_models.Agent)
+        .filter(db_models.Agent.id == instanceId, db_models.Agent.deleted_at.is_(None))
+        .first()
+    )
+    if not agent:
+        return JSONResponse(
+            status_code=404, content={"code": "NotFound", "message": "Agent of provided identifier does not exist"}
+        )
+
+    # Static default config matching schema; can be persisted later
+    return schemas.ThresholdConfigurationResponse(
+        entropy_check=schemas.EntropyCheck(enabled=True),
+        magic_number_check=schemas.MagicNumberCheck(enabled=True),
+        yara_check=schemas.YaraCheck(enabled=True),
+        number_of_buckets=10,
+        points_limit=1000,
+        writes_per_second=schemas.ThresholdLevel(high=100, medium=50, low=10),
+        risk_weights=schemas.ThresholdLevel(high=100, medium=50, low=10),
+    )
+
+
+@router.put("/{instanceId}/settings/threshold", response_model=schemas.ThresholdConfigurationResponse, tags=["Threshold"])
+def update_threshold_configuration(
+    instanceId: UUID,
+    payload: schemas.UpdateThresholdConfigurationRequest,
+    _api_version: str = Depends(require_api_version),
+    db: Session = Depends(get_db),
+):
+    agent = (
+        db.query(db_models.Agent)
+        .filter(db_models.Agent.id == instanceId, db_models.Agent.deleted_at.is_(None))
+        .first()
+    )
+    if not agent:
+        return JSONResponse(
+            status_code=404, content={"code": "NotFound", "message": "Agent of provided identifier does not exist"}
+        )
+
+    # Echo back provided config for now
+    return schemas.ThresholdConfigurationResponse(**payload.model_dump())
 
 
 @router.delete("/{instanceId}", status_code=status.HTTP_204_NO_CONTENT)
