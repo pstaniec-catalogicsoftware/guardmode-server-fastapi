@@ -111,3 +111,8 @@ class ApiKeyResponse(BaseModel):
     last_used_at: Optional[datetime] = None
 
 
+class UserResponse(BaseModel):
+    id: UUID
+    username: Optional[str] = None
+
+

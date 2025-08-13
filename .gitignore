@@ -14,3 +14,4 @@ pip-delete-this-directory.txt
 .env
 *.db
 .DS_Store
+_legacy_reference_code/
