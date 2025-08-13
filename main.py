@@ -4,6 +4,7 @@ from app.routers import users as users_router
 from app.routers import agents as agents_router
 from app.routers import auth as auth_router
 from app.routers import api_keys as api_keys_router
+from app.routers import users_self as users_self_router
 from app.database import engine, Base, seed_admin_user
 
 app = FastAPI(
@@ -38,6 +39,7 @@ app.include_router(users_router.router)
 app.include_router(agents_router.router)
 app.include_router(auth_router.router)
 app.include_router(api_keys_router.router)
+app.include_router(users_self_router.router)
 
 # Ensure metadata is created for any unmigrated environments (optional safety)
 try:
